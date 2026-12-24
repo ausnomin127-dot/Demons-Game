@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Demon's Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #070203;
+      color: #f5e6e8;
+      font-family: 'Georgia', serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      background: radial-gradient(circle at center, #2a0408 0%, #090102 75%, #000000 100%);
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* PANTALLA DE INICIO */
+    .title {
+      font-size: 2.8rem;
+      color: #ff1e38;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      text-shadow: 0 0 18px rgba(255, 30, 56, 0.8), 0 0 4px #000;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      color: #a86b72;
+      margin-bottom: 50px;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      background: linear-gradient(145deg, #3b040a, #170103);
+      color: #ffccd2;
+      border: 1px solid #ff1e38;
+      padding: 14px 36px;
+      font-size: 1rem;
+      font-family: 'Georgia', serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      box-shadow: 0 0 15px rgba(255, 30, 56, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .btn:active, .btn:hover {
+      background: #ff1e38;
+      color: #090102;
+      box-shadow: 0 0 25px rgba(255, 30, 56, 0.8);
+      transform: scale(0.97);
+    }
+
+    /* SELECCIÓN DE PERSONAJES */
+    .char-title {
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      color: #ff3b52;
+      margin-bottom: 25px;
+      text-transform: uppercase;
+    }
+
+    .characters {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .char-card {
+      width: 145px;
+      background: rgba(20, 2, 5, 0.85);
+      border: 1px solid #7d0c19;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
+    }
+
+    .char-card:hover, .char-card:active {
+      border-color: #ff1e38;
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px rgba(255, 30, 56, 0.55);
+    }
+
+    .char-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .char-name {
+      padding: 12px 5px;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      color: #ffccd2;
+      text-transform: uppercase;
+    }
+
+    /* PANTALLA DE VIDEO Y OPCIONES */
+    #videoScreen {
+      padding: 0;
+      background: #000;
+    }
+
+    #gameVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+
+    #choiceOverlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 35px 20px 55px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(15, 0, 3, 0.45) 45%, transparent 100%);
+    }
+
+    #choiceOverlay.show {
+      display: flex;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .prompt-text {
+      font-size: 1.15rem;
+      color: #ffe3e6;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px #000;
+      max-width: 90%;
+    }
+
+    .choices-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .choices-box .btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      background: rgba(25, 2, 5, 0.88);
+    }
+
+    /* GAME OVER */
+    .gameover-title {
+      font-size: 3rem;
+      color: #ff1e38;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      text-shadow: 0 0 22px rgba(255, 30, 56, 0.9);
+      margin-bottom: 35px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA INICIAL -->
+  <div id="startScreen" class="screen active">
+    <h1 class="title">Demon's Game</h1>
+    <p class="subtitle">Haz tu elección</p>
+    <button class="btn" onclick="goToSelect()">Iniciar</button>
+  </div>
+
+  <!-- 2. SELECCIÓN DE PERSONAJE -->
+  <div id="selectScreen" class="screen">
+    <h2 class="char-title">Elige tu destino</h2>
+    <div class="characters">
+      <div class="char-card" onclick="startAdrik()">
+        <img src="imagen1.jpg" alt="Adrik">
+        <div class="char-name">Adrik</div>
+      </div>
+
+      <div class="char-card" onclick="startAdri()">
+        <img src="imagen2.jpg" alt="Adri">
+        <div class="char-name">Adri</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. REPRODUCTOR DE VIDEO + DECISIONES -->
+  <div id="videoScreen" class="screen">
+    <video id="gameVideo" playsinline preload="auto"></video>
+
+    <div id="choiceOverlay">
+      <p id="promptText" class="prompt-text"></p>
+      <div id="choicesBox" class="choices-box"></div>
+    </div>
+  </div>
+
+  <!-- 4. GAME OVER -->
+  <div id="gameOverScreen" class="screen">
+    <h1 class="gameover-title">Game Over</h1>
+    <button class="btn" onclick="restartGame()">Volver al inicio</button>
+  </div>
+
+  <script>
+    const startScreen = document.getElementById('startScreen');
+    const selectScreen = document.getElementById('selectScreen');
+    const videoScreen = document.getElementById('videoScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+
+    const video = document.getElementById('gameVideo');
+    const choiceOverlay = document.getElementById('choiceOverlay');
+    const promptText = document.getElementById('promptText');
+    const choicesBox = document.getElementById('choicesBox');
+
+    function showScreen(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function goToSelect() {
+      showScreen(selectScreen);
+    }
+
+    function playVideo(src, onEndedCallback) {
+      choiceOverlay.classList.remove('show');
+      promptText.textContent = '';
+      choicesBox.innerHTML = '';
+
+      showScreen(videoScreen);
+      video.src = src;
+      video.load();
+
+      video.onended = () => {
+        if (typeof onEndedCallback === 'function') {
+          onEndedCallback();
+        }
+      };
+
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          showChoices("Toca para continuar", [
+            { text: "Reproducir escena", action: () => playVideo(src, onEndedCallback) }
+          ]);
+        });
+      }
+    }
+
+    function showChoices(text, options) {
+      promptText.textContent = text;
+      choicesBox.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = opt.text;
+        btn.onclick = opt.action;
+        choicesBox.appendChild(btn);
+      });
+
+      choiceOverlay.classList.add('show');
+    }
+
+    // Secuencia final de Adrik: video4 -> video5 -> Game Over
+    function playAdrikEndingSequence() {
+      playVideo('video4.mp4', () => {
+        playVideo('video5.mp4', () => {
+          showScreen(gameOverScreen);
+        });
+      });
+    }
+
+    // RUTA DE ADRIK
+    function startAdrik() {
+      playVideo('video1.mp4', () => {
+        showChoices('Adrik se siente...', [
+          {
+            text: 'Hacerle compañía',
+            action: () => {
+              playVideo('video2.mp4', () => {
+                showChoices('', [
+                  {
+                    text: 'Aceptar',
+                    action: () => {
+                      playVideo('video2_1.mp4', () => {
+                        showChoices('', [
+                          {
+                            text: 'Agradecerle',
+                            action: () => {
+                              playVideo('video2_2.mp4', playAdrikEndingSequence);
+                            }
+                          }
+                        ]);
+                      });
+                    }
+                  },
+                  {
+                    text: 'Rechazar',
+                    action: () => {
+                      playVideo('video3_1.mp4', () => {
+                        showChoices('', [
+                          {
+                            text: 'Disculparse',
+                            action: () => {
+                              playVideo('video3_2.mp4', playAdrikEndingSequence);
+                            }
+                          }
+                        ]);
+                      });
+                    }
+                  }
+                ]);
+              });
+            }
+          }
+        ]);
+      });
+    }
+
+    // RUTA DE ADRI
+    function startAdri() {
+      playVideo('1video.mp4', () => {
+        showChoices('¿Aceptas?', [
+          {
+            text: 'Sí',
+            action: () => {
+              playVideo('2video.mp4', () => {
+                showChoices('', [
+                  {
+                    text: 'Aceptar',
+                    action: () => {
+                      playVideo('2_1video.mp4', () => {
+                        showChoices('', [
+                          {
+                            text: 'Llevar manos a su cintura',
+                            action: () => {
+                              playVideo('2_2video.mp4', () => {
+                                playVideo('5video.mp4', () => {
+                                  showScreen(gameOverScreen);
+                                });
+                              });
+                            }
+                          }
+                        ]);
+                      });
+                    }
+                  },
+                  {
+                    text: 'Rechazar',
+                    action: () => {
+                      playVideo('3_1video.mp4', () => {
+                        showChoices('', [
+                          {
+                            text: 'Acercarse',
+                            action: () => {
+                              playVideo('3_2video.mp4', () => {
+                                showChoices('', [
+                                  {
+                                    text: 'Preguntar qué sucede',
+                                    action: () => {
+                                      playVideo('3_3video.mp4', () => {
+                                        playVideo('video4.mp4', () => {
+                                          showScreen(gameOverScreen);
+                                        });
+                                      });
+                                    }
+                                  }
+                                ]);
+                              });
+                            }
+                          }
+                        ]);
+                      });
+                    }
+                  }
+                ]);
+              });
+            }
+          }
+        ]);
+      });
+    }
+
+    function restartGame() {
+      video.pause();
+      video.src = '';
+      showScreen(startScreen);
+    }
+  </script>
+
+</body>
+</html>
