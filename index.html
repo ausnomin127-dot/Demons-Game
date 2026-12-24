@@ -219,7 +219,7 @@
         <div class="char-name">Adrik</div>
       </div>
 
-      <div class="char-card" onclick="selectAdri()">
+      <div class="char-card" onclick="startAdri()">
         <img src="imagen2.jpg" alt="Adri">
         <div class="char-name">Adri</div>
       </div>
@@ -262,10 +262,6 @@
       showScreen(selectScreen);
     }
 
-    function selectAdri() {
-      alert("La ruta de Adri estará disponible próximamente.");
-    }
-
     function playVideo(src, onEndedCallback) {
       choiceOverlay.classList.remove('show');
       promptText.textContent = '';
@@ -306,10 +302,19 @@
       choiceOverlay.classList.add('show');
     }
 
-    // Secuencia final común: video4 -> video5 -> Game Over
-    function playEndingSequence() {
+    // Secuencia final de Adrik: video4.mp4 -> video5.mp4 -> Game Over
+    function playAdrikEndingSequence() {
       playVideo('video4.mp4', () => {
         playVideo('video5.mp4', () => {
+          showScreen(gameOverScreen);
+        });
+      });
+    }
+
+    // Secuencia final de Adri: 4video.mp4 -> 5video.mp4 -> Game Over
+    function playAdriEndingSequence() {
+      playVideo('4video.mp4', () => {
+        playVideo('5video.mp4', () => {
           showScreen(gameOverScreen);
         });
       });
@@ -332,7 +337,7 @@
                           {
                             text: 'Agradecerle',
                             action: () => {
-                              playVideo('video2_2.mp4', playEndingSequence);
+                              playVideo('video2_2.mp4', playAdrikEndingSequence);
                             }
                           }
                         ]);
@@ -347,7 +352,63 @@
                           {
                             text: 'Disculparse',
                             action: () => {
-                              playVideo('video3_2.mp4', playEndingSequence);
+                              playVideo('video3_2.mp4', playAdrikEndingSequence);
+                            }
+                          }
+                        ]);
+                      });
+                    }
+                  }
+                ]);
+              });
+            }
+          }
+        ]);
+      });
+    }
+
+    // RUTA DE ADRI
+    function startAdri() {
+      playVideo('1video.mp4', () => {
+        showChoices('¿Aceptas?', [
+          {
+            text: 'Sí',
+            action: () => {
+              playVideo('2video.mp4', () => {
+                showChoices('', [
+                  {
+                    text: 'Aceptar',
+                    action: () => {
+                      playVideo('2_1video.mp4', () => {
+                        showChoices('', [
+                          {
+                            text: 'Llevar manos a su cintura',
+                            action: () => {
+                              playVideo('2_2video.mp4', playAdriEndingSequence);
+                            }
+                          }
+                        ]);
+                      });
+                    }
+                  },
+                  {
+                    text: 'Rechazar',
+                    action: () => {
+                      playVideo('3_1video.mp4', () => {
+                        showChoices('', [
+                          {
+                            text: 'Acercarse',
+                            action: () => {
+                              playVideo('3_2video.mp4', () => {
+                                showChoices('', [
+                                  {
+                                    text: 'Preguntar qué sucede',
+                                    action: () => {
+                                      playVideo('3_3video.mp4', playAdriEndingSequence);
+                                    }
+                                  }
+                                ]);
+                              });
                             }
                           }
                         ]);
